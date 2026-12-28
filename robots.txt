@@ -1,0 +1,3 @@
+# Life es una app personal: no tiene nada para los buscadores.
+User-agent: *
+Disallow: /

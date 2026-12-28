@@ -1,0 +1,2250 @@
+/* Idea del diseño ("Sereno"): fondo verde grisáceo muy claro, tarjetas blancas con un borde
+   fino y esquinas bien redondas, letra Manrope, y el verde como único color de acción. El
+   estado de cada cosa se dice con palabras y con un detalle de color (rojo vencida, pastilla
+   verde con la hora de hoy, círculo lleno si está hecha). En el celular las secciones se
+   eligen en la barra de abajo, que tiene en el medio el botón para cargar algo nuevo. */
+:root {
+  color-scheme: light;
+  --fondo: #F4F6F3;
+  --tarjeta: #FFFFFF;
+  --borde: #E1E6E0;
+  --borde-fuerte: #C9D1CB;
+  --gris-suave: #EEF2EC;
+  --pista: #E7ECE6;
+  --tinta: #16201B;
+  --tinta-media: #4F5C55;
+  --tenue: #5E6B64;
+  --apagado: #8A958F;
+  --verde: #1E7A4F;
+  --verde-oscuro: #17603F;
+  --verde-suave: #E3F1E8;
+  --indigo: #5A67D8;
+  --indigo-oscuro: #4450B8;
+  --indigo-suave: #ECEEFB;
+  --rojo: #B93A2B;
+  --rojo-suave: #FBEAE7;
+  --ambar-oscuro: #7A4B00;
+  --ambar-suave: #FFF1D6;
+  /* Cash flow: ingresos y gastos. Verde e índigo se distinguen también sin ver rojo/verde. */
+  --serie-ingresos: #1E7A4F;
+  --serie-gastos: #5A67D8;
+  --serie-gastos-clara: #A3ABEA;
+  /* Una línea por clase de gasto en la vista del año. Los tres se eligieron con el
+     validador de paletas: se distinguen entre sí también con daltonismo, y del fondo. */
+  --clase-fijo: #5A67D8;
+  --clase-diario: #D97706;
+  --clase-ocasional: #0E9AA7;
+  /* La línea del total no es una clase más: va en el color de la tinta, a propósito sin
+     tono. Con el validador, se separa de las otras tres más que ellas entre sí. */
+  --clase-total: #16201B;
+  /* Un color por fuente de los gastos. Los cuatro se distinguen entre sí también con
+     daltonismo (validados de a pares); el ámbar tiene poco contraste con el blanco, por eso
+     cada fuente va siempre con su nombre escrito al lado. */
+  --fuente-mercadopago: #1B64BE;
+  --fuente-nexo: #00A888;
+  --fuente-santander: #DC3C3D;
+  --fuente-visa: #D28E05;
+  --ancho: 1120px;
+  --margen: 20px;
+  --alto-de-la-barra: 72px;
+  --velo: rgba(22, 32, 27, 0.45);
+  --sombra: 0 10px 28px rgba(22, 32, 27, 0.16);
+  --fuente: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+[hidden] { display: none !important; }
+
+/* Texto que no se ve pero que los lectores de pantalla sí leen. */
+.solo-lectores {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+body {
+  margin: 0;
+  background: var(--fondo);
+  color: var(--tinta);
+  font-family: var(--fuente);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.4;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+h1, h2, h3, p { margin: 0; }
+
+:focus-visible {
+  outline: 3px solid var(--indigo);
+  outline-offset: 2px;
+}
+
+/* ---------- Navegación: barra de abajo en el celular ---------- */
+
+.navegacion {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: 1px solid var(--borde);
+  background: var(--tarjeta);
+}
+.navegacion-contenido {
+  height: var(--alto-de-la-barra);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+}
+.logo { display: none; }
+.solapa {
+  height: 56px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--tinta-media);
+  text-decoration: none;
+}
+.solapa[aria-current="page"] { font-weight: 800; color: var(--verde); }
+
+/* El botón redondo del medio: sobresale de la barra, con un aro del color del fondo. */
+.boton-nueva {
+  justify-self: center;
+  box-sizing: content-box;
+  width: 56px;
+  height: 56px;
+  margin-top: -28px;
+  padding: 0;
+  border: 4px solid var(--fondo);
+  border-radius: 50%;
+  background: var(--verde);
+  color: #FFFFFF;
+  font-size: 15px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+}
+.boton-nueva:hover { background: var(--verde-oscuro); }
+
+/* ---------- Encabezado y estructura de las secciones ---------- */
+
+.encabezado {
+  max-width: var(--ancho);
+  margin: 0 auto;
+  padding: calc(22px + env(safe-area-inset-top)) var(--margen) 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.encabezado-fecha {
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--tenue);
+}
+.encabezado-titulo {
+  font-size: 30px;
+  line-height: 36px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.app {
+  max-width: var(--ancho);
+  margin: 0 auto;
+  /* Abajo queda lugar para la barra y el botón redondo que sobresale. */
+  padding: 16px var(--margen) calc(var(--alto-de-la-barra) + 56px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Cada sección tiene un panel (resumen y controles) y el contenido. En el celular van uno
+   debajo del otro; en pantallas anchas, el panel queda al costado. */
+.seccion,
+.seccion-panel,
+.seccion-contenido {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Dentro del panel de Cash flow hay dos grupos (lo del mes, y en qué y de dónde se gastó).
+   No cambian nada salvo en pantallas muy anchas, donde cada uno pasa a ser una columna. */
+.panel-principal,
+.panel-lateral { display: contents; }
+
+/* ---------- Piezas que se repiten ---------- */
+
+/* Un redondel de color suave con un ícono adentro. */
+.redondel {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--gris-suave);
+  color: var(--tinta-media);
+  display: grid;
+  place-items: center;
+}
+.redondel-verde, .redondel-ingreso { background: var(--verde-suave); color: var(--verde-oscuro); }
+.redondel-azul, .redondel-gasto { background: var(--indigo-suave); color: var(--indigo-oscuro); }
+.redondel-ambar { background: var(--ambar-suave); color: var(--ambar-oscuro); }
+.redondel-rojo { background: var(--rojo-suave); color: var(--rojo); }
+
+.boton {
+  min-height: 50px;
+  padding: 0 20px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  font-size: 15px;
+  font-weight: 800;
+}
+.boton-chico { min-height: 44px; padding: 0 16px; border-radius: 12px; font-size: 14px; }
+.boton-principal { background: var(--verde); color: #FFFFFF; }
+.boton-principal:hover { background: var(--verde-oscuro); }
+.boton-secundario {
+  border-color: var(--borde-fuerte);
+  background: var(--tarjeta);
+  color: var(--tinta);
+}
+.boton-secundario:hover { background: var(--gris-suave); }
+.boton-peligro {
+  border-color: #E6BEB7;
+  background: var(--tarjeta);
+  color: var(--rojo);
+}
+.boton-peligro:hover { background: var(--rojo-suave); }
+.boton:disabled { opacity: 0.55; cursor: default; }
+
+.boton-icono {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--borde);
+  border-radius: 50%;
+  background: var(--tarjeta);
+  color: var(--tinta);
+  display: grid;
+  place-items: center;
+}
+.boton-icono:hover { background: var(--gris-suave); }
+
+/* Dos o tres opciones de las que siempre hay una elegida: la elegida es la ficha blanca. */
+.conmutador {
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--pista);
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+.conmutador button {
+  height: 44px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--tinta-media);
+}
+.conmutador button[aria-pressed="true"] {
+  background: var(--tarjeta);
+  color: var(--tinta);
+  box-shadow: 0 1px 2px rgba(22, 32, 27, 0.12);
+}
+
+/* Filtros: pastillas sueltas; la elegida se pinta de verde suave. */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chip {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--borde);
+  border-radius: 999px;
+  background: var(--tarjeta);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--tinta-media);
+}
+.chip:hover { border-color: var(--borde-fuerte); }
+.chip[aria-pressed="true"] {
+  border-color: #B9DAC7;
+  background: var(--verde-suave);
+  color: var(--verde-oscuro);
+}
+
+/* ---------- Resumen de tareas ---------- */
+
+.resumen {
+  margin: 0;
+  padding: 14px 6px;
+  border: 1px solid var(--borde);
+  border-radius: 18px;
+  background: var(--tarjeta);
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.resumen-dato {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  color: var(--tenue);
+}
+.resumen-dato + .resumen-dato { border-left: 1px solid var(--borde); }
+.resumen-dato strong {
+  font-size: 24px;
+  line-height: 28px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--tinta);
+}
+.resumen-rojo strong { color: var(--rojo); }
+.resumen-cero strong { color: var(--apagado); }
+
+/* ---------- Aviso de guardado y notificaciones ---------- */
+
+.estado {
+  padding: 12px 14px 12px 12px;
+  border: 1px solid var(--borde);
+  border-radius: 18px;
+  background: var(--tarjeta);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.estado-texto {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.estado-texto p {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+/* ---------- Lista ---------- */
+
+#lista,
+#flujo-lista { display: flex; flex-direction: column; gap: 18px; }
+
+.grupo { display: flex; flex-direction: column; gap: 8px; }
+.grupo h2 {
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tenue);
+}
+.grupo ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tarea {
+  border: 1px solid var(--borde);
+  border-radius: 16px;
+  background: var(--tarjeta);
+  display: flex;
+  align-items: stretch;
+}
+.tarea:hover { border-color: var(--borde-fuerte); }
+
+/* El círculo de la izquierda: tocarlo marca la tarea como hecha. */
+.tarea-marca {
+  flex: none;
+  width: 50px;
+  padding: 0 0 0 6px;
+  border: 0;
+  border-radius: 15px 0 0 15px;
+  background: none;
+  display: grid;
+  place-items: center;
+}
+.tarea-circulo {
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--apagado);
+  border-radius: 50%;
+  color: #FFFFFF;
+  display: grid;
+  place-items: center;
+}
+.tarea-marca:hover .tarea-circulo { border-color: var(--verde); background: var(--verde-suave); }
+.tarea-hecha .tarea-circulo,
+.tarea-hecha .tarea-marca:hover .tarea-circulo {
+  border-color: var(--verde);
+  background: var(--verde);
+}
+
+/* El resto de la tarjeta: tocarlo abre la tarea. */
+.tarea-cuerpo {
+  flex: 1;
+  min-width: 0;
+  min-height: 62px;
+  padding: 10px 14px 10px 0;
+  border: 0;
+  border-radius: 0 15px 15px 0;
+  background: none;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.tarea-texto {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.tarea-titulo {
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.tarea-hecha .tarea-titulo {
+  color: var(--tenue);
+  text-decoration: line-through;
+}
+/* El detalle: hasta dos renglones en la tarjeta; entero, al abrir la tarea. */
+.tarea-detalle {
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  color: var(--tinta-media);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+.tarea-hecha .tarea-detalle { color: var(--tenue); }
+/* Los datos de abajo del título van uno tras otro, separados por un punto medio. */
+.tarea-meta {
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  color: var(--tenue);
+}
+.tarea-dato {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  vertical-align: top;
+}
+.tarea-dato:not(:last-child) { margin-right: 5px; }
+.tarea-dato:not(:last-child)::after {
+  content: "·";
+  font-weight: 500;
+  color: var(--tenue);
+}
+.tarea-atrasada .tarea-cuando { font-weight: 700; color: var(--rojo); }
+
+/* Cuándo toca: a la derecha de la tarjeta. La de hoy lleva la hora, en verde. */
+.pastilla {
+  flex: none;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--gris-suave);
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--tinta-media);
+}
+.pastilla-hoy { background: var(--verde-suave); color: var(--verde-oscuro); }
+
+/* La prioridad, cuando no es la de siempre. */
+.etiqueta {
+  padding: 1px 8px 1px 6px;
+  border-radius: 999px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.etiqueta-alta { background: var(--ambar-suave); color: var(--ambar-oscuro); }
+.etiqueta-baja { background: var(--gris-suave); color: var(--tinta-media); }
+
+/* Una vuelta futura de una repetitiva (en el calendario): borde punteado y sin círculo. */
+.tarea-repeticion { border-style: dashed; border-color: var(--borde-fuerte); }
+.tarea-repeticion .tarea-cuerpo { padding-left: 16px; border-radius: 15px; }
+
+.vacio {
+  padding: 28px 16px;
+  border: 1px dashed var(--borde-fuerte);
+  border-radius: 16px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--tenue);
+}
+.vacio strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--tinta);
+}
+
+/* ---------- Calendario ---------- */
+
+.calendario {
+  padding: 12px;
+  border: 1px solid var(--borde);
+  border-radius: 20px;
+  background: var(--tarjeta);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.calendario-cabecera {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.calendario-mes {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.calendario-grilla { display: flex; flex-direction: column; gap: 2px; }
+.calendario-fila {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+}
+.calendario-nombres span {
+  padding: 4px 0;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--tenue);
+}
+
+.dia {
+  min-height: 50px;
+  padding: 4px 0;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+.dia:hover { background: var(--gris-suave); }
+.dia[aria-pressed="true"] { background: var(--verde-suave); }
+.dia-numero {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+/* Los días que completan la grilla pero son de otro mes. */
+.dia-fuera .dia-numero { font-weight: 500; color: var(--apagado); }
+.dia-hoy .dia-numero { background: var(--verde); font-weight: 800; color: #FFFFFF; }
+
+.dia-marcas {
+  min-height: 9px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+/* Cada estado tiene su color y también su forma, para no depender sólo del color. */
+.marca {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.marca-pendiente { background: var(--indigo); }
+.marca-atrasada { border-radius: 1px; background: var(--rojo); transform: rotate(45deg); }
+.marca-hecha { width: 10px; height: 4px; border-radius: 2px; background: var(--verde); }
+.marca-repeticion { border: 2px solid var(--apagado); }
+.marca-resto {
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--tenue);
+}
+
+.calendario-leyenda {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--tenue);
+}
+.calendario-leyenda li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ---------- Cash flow ---------- */
+
+/* El mes que se está mirando: una píldora con las dos flechas. */
+.mes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.mes-selector {
+  flex: 1;
+  min-width: 0;
+  height: 46px;
+  border: 1px solid var(--borde);
+  border-radius: 999px;
+  background: var(--tarjeta);
+  display: flex;
+  align-items: center;
+}
+.mes-flecha {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  display: grid;
+  place-items: center;
+}
+.mes-flecha:hover { background: var(--gris-suave); }
+.mes-nombre {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+/* La tarjeta del saldo: el número grande, la barra y los dos totales. */
+.saldo {
+  padding: 18px;
+  border: 1px solid var(--borde);
+  border-radius: 20px;
+  background: var(--tarjeta);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.saldo-cabeza { display: flex; flex-direction: column; gap: 2px; }
+.saldo-nombre {
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--tenue);
+}
+.saldo-monto {
+  font-size: clamp(28px, 9.2vw, 36px);
+  line-height: 1.17;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.saldo-proporcion { display: flex; flex-direction: column; gap: 6px; }
+/* El largo entero es lo que entró; el tramo de la izquierda, lo que se fue en gastos. */
+.saldo-barra {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--serie-ingresos);
+  display: flex;
+  overflow: hidden;
+}
+.saldo-barra span {
+  border-right: 2px solid var(--tarjeta);
+  background: var(--serie-gastos);
+}
+.saldo-barra .saldo-barra-llena { border-right: 0; }
+.saldo-frase {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  color: var(--tenue);
+}
+.saldo-partes {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.saldo-partes div { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.saldo-partes dt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--tenue);
+}
+.saldo-partes dd {
+  margin: 0;
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+/* El cuadradito de color que identifica a cada serie: va al lado del texto, el texto no
+   se pinta. */
+.grafico-muestra {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+.grafico-ingresos { background: var(--serie-ingresos); }
+.grafico-gastos { background: var(--serie-gastos); }
+/* Los gastos, partidos en tres: los fijos van llenos, los del día a día en un tono más
+   claro y los ocasionales, huecos (el mismo color en el borde). Se distinguen por la forma
+   y el orden además del tono. */
+.grafico-fijos { background: var(--serie-gastos); }
+.grafico-diarios { background: var(--serie-gastos-clara); }
+.grafico-ocasionales { background: var(--indigo-suave); box-shadow: inset 0 0 0 1.5px var(--serie-gastos); }
+
+.grafico {
+  padding: 16px 12px 8px;
+  border: 1px solid var(--borde);
+  border-radius: 20px;
+  background: var(--tarjeta);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.grafico-cabeza {
+  padding: 0 6px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.grafico h2 {
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 800;
+}
+.grafico-leyenda {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  gap: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--tenue);
+}
+.grafico-leyenda li { display: inline-flex; align-items: center; gap: 6px; }
+.grafico-dibujo {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 2px;
+}
+/* Cada mes es un botón: al tocarlo se pasa a ese mes. */
+.grafico-mes {
+  padding: 6px 0 4px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.grafico-mes:hover,
+.grafico-mes[aria-pressed="true"] { background: var(--gris-suave); }
+.grafico-barras {
+  height: 92px;
+  border-bottom: 1px solid var(--borde-fuerte);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+}
+.grafico-barra {
+  width: 12px;
+  border-radius: 4px 4px 0 0;
+}
+/* La columna de gastos es una pila: arriba los ocasionales, en el medio los del día a día
+   y abajo los fijos, con un hilo entre uno y otro. */
+.grafico-pila { display: flex; flex-direction: column; gap: 2px; }
+.grafico-pila span { flex: 1 1 0; min-height: 3px; }
+.grafico-pila span:first-child { border-radius: 4px 4px 0 0; }
+.grafico-etiqueta {
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--tenue);
+}
+.grafico-mes[aria-pressed="true"] .grafico-etiqueta { font-weight: 800; color: var(--tinta); }
+.grafico-lectura {
+  padding: 0 6px;
+  min-height: 36px;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--tinta-media);
+}
+.grafico-tope {
+  padding: 0 6px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--tenue);
+}
+.grafico-tabla summary {
+  padding: 0 6px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--verde-oscuro);
+  cursor: pointer;
+}
+.tabla-con-desborde { padding: 0 6px 8px; overflow-x: auto; }
+.grafico-tabla table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.grafico-tabla th,
+.grafico-tabla td {
+  padding: 7px 4px;
+  border-bottom: 1px solid var(--borde);
+  text-align: right;
+  white-space: nowrap;
+}
+.grafico-tabla th:first-child,
+.grafico-tabla td:first-child { text-align: left; }
+.grafico-tabla thead th { font-weight: 700; color: var(--tenue); }
+.grafico-tabla .tabla-total th,
+.grafico-tabla .tabla-total td { font-weight: 800; }
+/* Debajo del total de gastos, cuánto de eso es fijo. */
+.grafico-tabla td small { display: block; font-size: 11px; font-weight: 600; color: var(--tenue); }
+
+/* Cada fuente tiene su color: el punto lleno para las leyendas, y un redondel suave con la
+   flecha en el mismo tono para cada movimiento. */
+.fuente-mercadopago { --fuente: var(--fuente-mercadopago); --fuente-fuerte: #164F97; --fuente-suave: #E2EDFB; }
+.fuente-nexo { --fuente: var(--fuente-nexo); --fuente-fuerte: #00705B; --fuente-suave: #DAF4EE; }
+.fuente-santander { --fuente: var(--fuente-santander); --fuente-fuerte: #AE2A2B; --fuente-suave: #FBE5E5; }
+.fuente-visa { --fuente: var(--fuente-visa); --fuente-fuerte: #815400; --fuente-suave: #FBEFD3; }
+.fuente-manual,
+.fuente-otra { --fuente: var(--apagado); --fuente-fuerte: var(--tinta-media); --fuente-suave: var(--gris-suave); }
+.redondel-fuente { background: var(--fuente-suave); color: var(--fuente-fuerte); }
+.punto {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--fuente);
+}
+
+/* Un reparto de los gastos (por fuente o por tipo): una tarjeta con un renglón por parte.
+   Cada renglón es un botón que filtra la lista. */
+.reparto {
+  padding: 16px 10px 10px;
+  border: 1px solid var(--borde);
+  border-radius: 20px;
+  background: var(--tarjeta);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.reparto h2 {
+  padding: 0 8px;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 800;
+}
+/* El título de la tarjeta con su lápiz, para editar las categorías. */
+.reparto-cabeza {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.reparto-cabeza h2 { flex: 1; min-width: 0; }
+.reparto-editar {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  margin: -8px 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--tenue);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.reparto-editar:hover { background: var(--gris-suave); color: var(--tinta); }
+
+.reparto-lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+.reparto-fila {
+  width: 100%;
+  min-height: 44px;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+}
+.reparto-fila:hover { background: var(--gris-suave); }
+.reparto-fila[aria-pressed="true"] { background: var(--verde-suave); }
+/* Con una parte elegida, las demás se apagan un poco. */
+.reparto-apagada { opacity: 0.55; }
+.reparto-linea {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.reparto-nombre {
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 700;
+}
+.reparto-fila[aria-pressed="true"] .reparto-nombre { font-weight: 800; }
+/* El porcentaje no se parte en dos renglones: si no entra todo, el que se acomoda es el nombre. */
+.reparto-parte {
+  flex: 1;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--tenue);
+  white-space: nowrap;
+}
+.reparto-monto {
+  flex: none;
+  font-size: 14px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+/* Una sub-categoría, debajo de la suya: más adentro, más chica y sin barra. */
+.reparto-hija { min-height: 34px; padding: 4px 8px 4px 22px; }
+.reparto-hija .reparto-nombre { font-size: 13px; font-weight: 600; color: var(--tinta-media); }
+.reparto-hija .reparto-monto { font-size: 13px; font-weight: 700; color: var(--tinta-media); }
+.reparto-hija[aria-pressed="true"] .reparto-nombre,
+.reparto-hija[aria-pressed="true"] .reparto-monto { color: var(--tinta); }
+
+/* En el formulario, al crear una categoría: su nombre y dentro de cuál va. */
+.categoria-nueva { display: flex; flex-direction: column; gap: 8px; }
+.categoria-dentro {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--tinta-media);
+  white-space: nowrap;
+}
+.categoria-dentro select { flex: 1; }
+
+/* El nombre original de un movimiento al que se le puso otro: entre paréntesis, más apagado. */
+.nombre-original { font-weight: 500; color: var(--tenue); }
+
+/* El tipo de un gasto que es de una sub-categoría: la de arriba adelante, más apagada, y
+   la suya después («Auto y transporte › Seguro»). */
+.dato-miga .miga-hoja { font-weight: 600; color: var(--tinta-media); }
+
+/* La hora va al lado del día, con números parejos para que queden alineadas. */
+.dato-hora { font-variant-numeric: tabular-nums; }
+
+/* Dónde fue el pago: un renglón corto debajo del nombre, con su alfiler. */
+.movimiento-lugar {
+  display: block;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  color: var(--tenue);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.movimiento-lugar svg { margin-right: 4px; vertical-align: -2px; }
+
+/* Lo que está sin categoría es algo pendiente: va primero y en ámbar, siempre con su nombre. */
+.reparto-pendiente .reparto-nombre { color: var(--ambar-oscuro); }
+.reparto-pendiente .reparto-barra { background: var(--ambar-suave); }
+.reparto-pendiente .reparto-barra span { background: var(--ambar-oscuro); }
+.dato-pendiente { font-weight: 700; color: var(--ambar-oscuro); }
+
+/* Un tipo que la app supuso y nadie revisó: va con su signo de pregunta en ámbar, y debajo
+   del nombre dice por qué lo supuso. */
+.marca-revisar {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-left: 5px;
+  border-radius: 50%;
+  background: var(--ambar-suave);
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 800;
+  color: var(--ambar-oscuro);
+  text-align: center;
+  display: inline-block;
+  vertical-align: 1px;
+}
+.detalle-revisar { color: var(--ambar-oscuro); }
+/* Junto al nombre, cuando lo supuesto es el nombre: no se achica ni se corta con él. */
+.tarea-titulo .marca-revisar { font-family: inherit; }
+/* En la tarjeta de tipos, «A revisar» dice cuántos son: lo suyo ya está sumado más abajo. */
+.reparto-revisar .reparto-parte { color: var(--ambar-oscuro); }
+.ayuda-sugerida { color: var(--ambar-oscuro); }
+.ayuda-sugerida .ver-mas { margin-left: 6px; }
+
+/* La barra de cada tipo de gasto se mide contra el más grande. Un solo color: acá importa
+   el largo, no distinguir uno de otro. */
+.reparto-barra {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--gris-suave);
+  display: block;
+  overflow: hidden;
+}
+.reparto-barra span {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--serie-gastos);
+  display: block;
+}
+/* La barra repartida por fuente: un tramo por cada una, separados por un hilo blanco. */
+.fuentes-barra {
+  margin: 2px 8px 4px;
+  height: 12px;
+  display: flex;
+  gap: 2px;
+}
+.fuentes-barra span {
+  min-width: 4px;
+  flex: 0 1 0;
+  border-radius: 3px;
+  background: var(--fuente);
+}
+.fuentes-barra span:first-child { border-radius: 999px 3px 3px 999px; }
+.fuentes-barra span:last-child { border-radius: 3px 999px 999px 3px; }
+.fuentes-barra span:only-child { border-radius: 999px; }
+/* "Ver los 11 tipos", "Ver menos": despliega el resto de una tarjeta. */
+.ver-mas {
+  align-self: flex-start;
+  min-height: 40px;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--verde-oscuro);
+}
+/* Arriba de la lista: buscar, elegir cómo se ordena y ver los filtros puestos. */
+.herramientas-de-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  /* Al traerla a la vista (al elegir un filtro), que no quede pegada al borde. */
+  scroll-margin-top: 12px;
+}
+.buscador {
+  height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--borde);
+  border-radius: 999px;
+  background: var(--tarjeta);
+  color: var(--tenue);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+/* En el celular los datos de un movimiento suelen ocupar dos renglones. Para que ninguno
+   termine en un punto suelto, cada punto va adelante de su dato, y el que cae al principio
+   de un renglón queda fuera de la vista. */
+.movimiento .tarea-meta {
+  display: flex;
+  flex-wrap: wrap;
+  margin-left: -13px;
+  clip-path: inset(0 0 0 13px);
+}
+.movimiento .tarea-dato { position: relative; margin-right: 0; padding-left: 13px; }
+.movimiento .tarea-dato:not(:last-child)::after { content: none; }
+.movimiento .tarea-dato::before {
+  content: "·";
+  position: absolute;
+  left: 0;
+  width: 13px;
+  text-align: center;
+  font-weight: 500;
+}
+
+/* ---------- La vista del año ---------- */
+
+/* Lo que es de la vista de un mes no se ve en la del año, y al revés. */
+#seccion-cashflow[data-mirando="anio"] .solo-mes,
+#seccion-cashflow:not([data-mirando="anio"]) .solo-anio { display: none; }
+/* Del año, en el medio va una cosa o la otra: la lista de movimientos o el gráfico. */
+#seccion-cashflow[data-mirando="anio"]:is([data-anio="grafico"], [data-anio="analisis"]) .de-la-lista,
+#seccion-cashflow[data-mirando="anio"]:not([data-anio="grafico"]) .del-grafico,
+#seccion-cashflow:not([data-anio="analisis"]) .del-analisis,
+#seccion-cashflow:not([data-mirando="anio"]) .del-analisis { display: none; }
+
+/* ---------- El análisis del año ---------- */
+
+/* Tarjetas cortas, de a dos cuando hay lugar. Las dos primeras (los números del año y por
+   dónde empezar) van a lo ancho. */
+.analisis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 12px;
+  align-items: start;
+}
+.analisis-bloque {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--borde);
+  border-radius: 20px;
+  background: var(--tarjeta);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.analisis-ancho { grid-column: 1 / -1; }
+.analisis-bloque h2 { font-size: 17px; line-height: 22px; font-weight: 800; }
+.analisis-bloque h3 { margin: 0; font-size: 15px; line-height: 20px; font-weight: 800; }
+.analisis-entrada { margin: 0; font-size: 13px; line-height: 19px; color: var(--tinta-media); }
+/* Los números del año: cuatro cajas, con el rótulo arriba y el detalle abajo. */
+.analisis-cifras {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px;
+}
+.analisis-cifras div {
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--gris-suave);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.analisis-cifras dt { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--tenue); }
+.analisis-cifras dd { margin: 0; font-size: 18px; line-height: 24px; font-weight: 800; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.analisis-cifras small { font-size: 12px; line-height: 16px; color: var(--tinta-media); }
+/* De qué no hay que fiarse al leer los números. */
+.analisis-avisos {
+  margin: 0;
+  padding: 0 0 0 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 17px;
+  color: var(--tenue);
+}
+/* Por dónde empezar: numerados, con el título en negrita y la cuenta debajo. */
+.analisis-focos {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: foco;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.analisis-focos > li {
+  counter-increment: foco;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 2px 10px;
+}
+.analisis-focos > li::before {
+  content: counter(foco);
+  grid-row: 1;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--verde-suave);
+  color: var(--verde-oscuro);
+  font-size: 13px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+}
+.analisis-focos strong { min-height: 28px; font-size: 15px; line-height: 20px; font-weight: 800; display: flex; align-items: center; }
+.analisis-focos p { margin: 0; grid-column: 2; font-size: 14px; line-height: 20px; color: var(--tinta-media); }
+.analisis-focos .ver-mas { grid-column: 2; justify-self: start; min-height: 32px; padding: 0; }
+/* Lo que se puede probar en cada foco: una o dos ideas, en una cajita. */
+.analisis-probar-rotulo {
+  grid-column: 2;
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 800;
+  color: var(--verde-oscuro);
+}
+.analisis-probar {
+  grid-column: 2;
+  margin: 0;
+  padding: 8px 12px 8px 28px;
+  list-style: disc;
+  border-radius: 12px;
+  background: var(--verde-suave);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--tinta);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+/* Las listas: qué es a la izquierda, cuánto a la derecha. */
+.analisis-lista { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
+.analisis-lista li + li { border-top: 1px solid var(--borde); }
+.analisis-renglon {
+  width: 100%;
+  min-height: 46px;
+  padding: 6px 4px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+button.analisis-renglon { cursor: pointer; }
+button.analisis-renglon:hover { background: var(--gris-suave); }
+.analisis-que,
+.analisis-cuanto { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.analisis-cuanto { flex: none; align-items: flex-end; text-align: right; }
+.analisis-nombre { font-size: 14px; line-height: 19px; font-weight: 700; overflow-wrap: anywhere; }
+.analisis-renglon small { font-size: 12px; line-height: 16px; color: var(--tenue); }
+.analisis-cuanto b { font-size: 14px; line-height: 19px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* La barra de cada tipo de gasto, contra el más grande. */
+.analisis-barra { margin: 0 4px 8px; height: 4px; border-radius: 2px; background: var(--gris-suave); display: block; overflow: hidden; }
+.analisis-barra span { height: 100%; border-radius: 2px; background: var(--serie-gastos); display: block; }
+.analisis-pie { grid-column: 1 / -1; margin: 0; padding: 0 6px; font-size: 12px; line-height: 17px; color: var(--tenue); }
+
+.clase-fijo { --serie: var(--clase-fijo); }
+.clase-diario { --serie: var(--clase-diario); }
+.clase-ocasional { --serie: var(--clase-ocasional); }
+.clase-total { --serie: var(--clase-total); }
+/* El redondel de color que identifica a cada clase: siempre al lado de su nombre. */
+.anual-muestra {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--serie);
+}
+
+/* En el resumen del año: cada clase con su total y su promedio por mes. */
+.anual-clases {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.anual-clases li {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: baseline;
+  column-gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.anual-clases .anual-muestra { align-self: center; }
+.anual-clases strong { font-size: 14px; font-weight: 700; }
+.anual-clases b { font-size: 14px; font-weight: 800; white-space: nowrap; }
+.anual-clases small {
+  grid-column: 2 / -1;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--tenue);
+}
+.anual-pie {
+  margin: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--borde);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tinta-media);
+  font-variant-numeric: tabular-nums;
+}
+
+/* El mes marcado en el gráfico, con el monto de cada clase. */
+.anual-lectura {
+  padding: 0 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.anual-lectura-cabeza {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.anual-lectura-cabeza strong { font-size: 14px; font-weight: 800; }
+.anual-lectura .ver-mas { min-height: 32px; padding: 0; }
+.anual-lectura ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+}
+/* Cada línea del gráfico, con su color, su nombre y el monto del mes marcado. Es también
+   la llave que la muestra o la oculta: apagada, queda hueca y más tenue. */
+.anual-llave {
+  min-height: 36px;
+  padding: 0 12px 0 10px;
+  border: 1px solid var(--borde-fuerte);
+  border-radius: 18px;
+  background: var(--tarjeta);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tinta-media);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.anual-llave b { font-weight: 800; color: var(--tinta); }
+.anual-llave:hover { background: var(--gris-suave); }
+.anual-llave[aria-pressed="false"] { border-color: var(--borde); background: none; color: var(--tenue); }
+.anual-llave[aria-pressed="false"] b { font-weight: 600; color: var(--tenue); }
+.anual-llave[aria-pressed="false"] .anual-muestra { background: none; box-shadow: inset 0 0 0 2px var(--serie); opacity: 0.55; }
+/* En el celular no entran dos por renglón con el monto al lado: van de a dos, cada una con
+   el nombre arriba y el monto abajo. */
+@media (max-width: 599px) {
+  .anual-lectura ul { display: grid; grid-template-columns: 1fr 1fr; }
+  .anual-llave {
+    width: 100%;
+    min-height: 50px;
+    padding: 6px 12px;
+    border-radius: 14px;
+    flex-wrap: wrap;
+    row-gap: 0;
+    justify-content: flex-start;
+    text-align: left;
+  }
+  .anual-llave b { flex-basis: 100%; padding-left: 16px; }
+}
+
+.anual-dibujo { position: relative; min-height: 210px; }
+.anual-dibujo svg { display: block; }
+.anual-grilla { stroke: var(--borde); stroke-width: 1; }
+.anual-piso { stroke: var(--borde-fuerte); stroke-width: 1; }
+.anual-cruz { stroke: var(--borde-fuerte); stroke-width: 1; }
+.anual-eje { font-size: 11px; font-weight: 600; fill: var(--tenue); font-variant-numeric: tabular-nums; }
+.anual-linea { fill: none; stroke: var(--serie); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+/* El total se reconoce también por el grosor, no sólo por el color. */
+.anual-linea.clase-total { stroke-width: 2.75; }
+/* Cada punto lleva un aro del color del fondo, para que se lea donde se cruza con otra línea. */
+.anual-punto { fill: var(--serie); stroke: var(--tarjeta); stroke-width: 2; }
+/* El mes en curso todavía no terminó: su punto va hueco. */
+.anual-punto-en-curso { fill: var(--tarjeta); stroke: var(--serie); }
+/* Los botones que se tocan: una franja por mes, arriba del dibujo. */
+.anual-toques { position: absolute; inset: 0; }
+.anual-toques button {
+  position: absolute;
+  top: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+}
+.anual-toques button:not(:disabled):hover,
+.anual-toques button[aria-pressed="true"] { background: rgba(22, 32, 27, 0.05); }
+
+/* Con la lista agrupada por nombre: debajo de cada nombre, su tipo de gasto para cambiarlo
+   de una vez en todos sus movimientos. */
+/* El tipo de un comercio, en la lista por nombre; al lado, «Está bien» si lo supuso la app. */
+.tipo-del-grupo-linea { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.tipo-del-grupo-linea .tipo-del-grupo { flex: 1 1 220px; min-width: 0; }
+.confirmar-tipo { flex: none; min-height: 42px; padding: 0 16px; font-size: 14px; }
+.tipo-del-grupo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tinta-media);
+}
+.tipo-del-grupo select {
+  flex: 1;
+  min-width: 0;
+  max-width: 320px;
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--borde-fuerte);
+  border-radius: 12px;
+  background: var(--tarjeta);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--tinta);
+}
+.tipo-del-grupo select:focus-visible { border-color: var(--indigo); outline-offset: 0; }
+
+/* Buscando: cuántos se encontraron entre todos los meses, arriba de la lista. */
+.resultado-de-busqueda {
+  margin: 0 0 -8px;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--tinta-media);
+  font-variant-numeric: tabular-nums;
+}
+.buscador:focus-within { border-color: var(--indigo); outline: 3px solid var(--indigo); outline-offset: 2px; }
+.buscador input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: none;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--tinta);
+  outline: none;
+}
+.buscador input::placeholder { font-weight: 500; color: var(--tenue); opacity: 1; }
+.filtros-puestos { display: flex; flex-wrap: wrap; gap: 8px; }
+.filtro-puesto {
+  min-height: 40px;
+  padding: 0 10px 0 14px;
+  border: 1px solid #B9DAC7;
+  border-radius: 999px;
+  background: var(--verde-suave);
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--verde-oscuro);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.filtro-puesto-que { font-weight: 600; }
+
+/* Un movimiento en la lista: la misma tarjeta que una tarea, con un redondel del color de
+   su fuente (la flecha dice si entra o sale) y el monto a la derecha. */
+.movimiento .tarea-cuerpo {
+  padding-left: 10px;
+  border-radius: 15px;
+  gap: 12px;
+}
+.movimiento-monto {
+  flex: none;
+  font-size: 15px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* Los de ejemplo no se pueden abrir: borde punteado, como lo que todavía no es real. */
+.movimiento-ejemplo { border-style: dashed; border-color: var(--borde-fuerte); }
+.movimiento-ejemplo:hover { border-color: var(--borde-fuerte); }
+
+/* ---------- Mensaje con "Deshacer": justo arriba de la barra ---------- */
+
+.aviso-flotante {
+  position: fixed;
+  left: var(--margen);
+  right: var(--margen);
+  bottom: calc(var(--alto-de-la-barra) + 40px + env(safe-area-inset-bottom));
+  z-index: 20;
+  min-height: 52px;
+  padding: 4px 4px 4px 16px;
+  border-radius: 14px;
+  background: var(--tinta);
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  box-shadow: var(--sombra);
+}
+.aviso-flotante button {
+  flex: none;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.16);
+  color: inherit;
+  font-weight: 800;
+}
+
+/* ---------- Hojas: suben desde abajo en el celular, van centradas en pantallas grandes ---------- */
+
+.hoja {
+  width: 100%;
+  max-width: 520px;
+  max-height: 92dvh;
+  margin: auto auto 0;
+  padding: 0;
+  border: 0;
+  border-radius: 24px 24px 0 0;
+  background: var(--tarjeta);
+  color: var(--tinta);
+  overflow: auto;
+}
+.hoja::backdrop { background: var(--velo); }
+@media (min-width: 600px) {
+  .hoja { margin: auto; border-radius: 24px; }
+}
+
+.hoja form#formulario-tarea,
+.hoja-contenido {
+  padding: 22px var(--margen) calc(22px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.hoja-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.hoja-cabecera h2 {
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.campo {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.campo > label,
+.campo > legend {
+  padding: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--tinta-media);
+}
+/* Un legend no entra en el gap del fieldset: el espacio se le da a mano. */
+.campo > legend { margin-bottom: 6px; }
+/* Una aclaración corta al lado del nombre del campo. */
+.aclaracion { margin-left: 4px; font-weight: 500; color: var(--tenue); }
+
+.campo input:not([type="radio"]):not([type="checkbox"]),
+.campo select {
+  width: 100%;
+  min-width: 0;
+  height: 50px;
+  padding: 0 14px;
+  border: 1px solid var(--borde-fuerte);
+  border-radius: 12px;
+  background: var(--tarjeta);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--tinta);
+}
+.campo textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 72px;
+  padding: 12px 14px;
+  border: 1px solid var(--borde-fuerte);
+  border-radius: 12px;
+  background: var(--tarjeta);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--tinta);
+  resize: vertical;
+  /* Donde el navegador lo permite, crece con lo escrito en vez de mostrar una barra. */
+  field-sizing: content;
+  max-height: 180px;
+}
+.campo textarea::placeholder { color: var(--apagado); opacity: 1; }
+.campo input:focus-visible,
+.campo select:focus-visible,
+.campo textarea:focus-visible {
+  border-color: var(--indigo);
+  outline-offset: 0;
+}
+.campo input[aria-invalid="true"] { border-color: var(--rojo); }
+
+.campo-doble {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.error, .ayuda { font-size: 13px; line-height: 18px; }
+/* Editar las categorías: la lista de las que hay, cada una con las suyas más adentro. */
+.categorias-arbol,
+.categorias-arbol ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.categorias-arbol { gap: 2px; }
+.categorias-arbol ul { padding-left: 20px; }
+.categoria-linea {
+  min-height: 44px;
+  padding: 0 4px 0 10px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.categoria-nombre { flex: 1; min-width: 0; font-size: 15px; line-height: 20px; font-weight: 700; overflow-wrap: anywhere; }
+.categoria-hija .categoria-nombre { font-size: 14px; font-weight: 600; color: var(--tinta-media); }
+.categoria-cuantos { flex: none; font-size: 12px; font-weight: 600; color: var(--tenue); white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* En el árbol, el nombre lleva debajo la clase de gasto de ese tipo. */
+.categoria-titulo { flex: 1; min-width: 0; padding: 5px 0; display: flex; flex-direction: column; gap: 1px; }
+.categoria-titulo .categoria-nombre { flex: none; }
+/* La clase de gasto de cada tipo, con el redondel de su color. Más apagada cuando no es
+   suya (la toma de la categoría donde está) o cuando no tiene ninguna. */
+.categoria-clase {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 700;
+  color: var(--tinta-media);
+  white-space: nowrap;
+}
+.categoria-clase-apagada { font-weight: 500; color: var(--tenue); }
+.categoria-clase-apagada .anual-muestra { opacity: 0.45; }
+/* En cada renglón: el ＋ para crear una adentro (sólo en las de arriba) y el lápiz. */
+.categoria-lapiz {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--tinta-media);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.categoria-cuantos + .categoria-lapiz { margin-left: 4px; }
+/* Una sub-categoría no tiene ＋: el lápiz queda alineado con los de arriba. */
+.categoria-hija .categoria-cuantos + .categoria-lapiz { margin-left: 44px; }
+.categoria-lapiz:hover,
+.categoria-lapiz[aria-expanded="true"] { background: var(--gris-suave); color: var(--tinta); }
+.categoria-edicion {
+  margin: 2px 0 10px;
+  padding: 14px;
+  border: 1px solid var(--borde);
+  border-radius: 16px;
+  background: var(--gris-suave);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.categoria-edicion .error { margin: 0; }
+.categoria-edicion .campo .ver-mas { align-self: flex-start; }
+/* «Eliminar…» va a la izquierda, lejos de «Guardar». */
+.categoria-edicion .hoja-acciones { flex-wrap: wrap; }
+.categoria-eliminar { margin-right: auto; }
+/* La pregunta antes de eliminar: qué se elimina y adónde van sus gastos. */
+.categoria-pregunta { margin: 0; font-size: 15px; line-height: 21px; font-weight: 700; }
+.categorias-subtitulo { margin: 4px 0; font-size: 13px; line-height: 18px; font-weight: 800; color: var(--tenue); }
+#categorias-nueva { align-self: flex-start; }
+#categorias-nueva-formulario:empty { display: none; }
+/* Lo último que se cambió, con «Deshacer» al lado. */
+.categorias-hecho {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--verde-suave, var(--gris-suave));
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+/* La pregunta de después de guardar: qué cambió, y los demás movimientos con ese nombre. */
+.iguales-cambio {
+  margin: 0;
+  font-size: 15px;
+  line-height: 21px;
+  font-weight: 600;
+  color: var(--tinta-media);
+}
+.iguales-cambio strong { font-weight: 800; color: var(--tinta); }
+.iguales-lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: 40dvh;
+  overflow-y: auto;
+  border: 1px solid var(--borde);
+  border-radius: 14px;
+}
+.iguales-lista li {
+  padding: 10px 14px;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.iguales-lista li + li { border-top: 1px solid var(--borde); }
+.iguales-fecha { flex: none; font-weight: 700; white-space: nowrap; }
+.iguales-dato {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  color: var(--tenue);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.iguales-monto { flex: none; font-weight: 800; white-space: nowrap; }
+.error { font-weight: 700; color: var(--rojo); }
+.ayuda { font-weight: 500; color: var(--tenue); }
+
+/* Opciones que se eligen tocando: el input real queda invisible encima del texto. */
+.segmentos { display: flex; gap: 8px; }
+.segmento { position: relative; flex: 1 1 0; }
+.segmento input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.segmento span {
+  min-height: 46px;
+  padding: 0 10px;
+  border: 1px solid var(--borde-fuerte);
+  border-radius: 12px;
+  background: var(--tarjeta);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--tinta-media);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+/* La elegida: verde suave, con el borde verde al doble de grosor. */
+.segmento input:checked + span {
+  border-color: var(--verde);
+  background: var(--verde-suave);
+  color: var(--verde-oscuro);
+  box-shadow: inset 0 0 0 1px var(--verde);
+}
+.segmento input:focus-visible + span {
+  outline: 3px solid var(--indigo);
+  outline-offset: 2px;
+}
+
+.hoja-acciones { display: flex; gap: 8px; }
+.hoja-acciones .boton-principal { flex: 1; }
+
+/* ---------- Conexión y avisos ---------- */
+
+.bloque {
+  padding: 16px;
+  border: 1px solid var(--borde);
+  border-radius: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+.bloque h3 {
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 800;
+}
+.fila-de-campo {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+.fila-de-campo .campo { flex: 1; }
+.fila-de-botones { display: flex; flex-wrap: wrap; gap: 8px; }
+.fila-de-botones .boton { flex: 1 1 auto; }
+
+.enlace {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.enlace-qr {
+  width: min(100%, 240px);
+  border: 1px solid var(--borde);
+  border-radius: 16px;
+  overflow: hidden;
+  line-height: 0;
+}
+.enlace-qr svg { display: block; width: 100%; height: auto; }
+.enlace-codigo {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  font-variant-numeric: tabular-nums;
+}
+/* Dos campos apilados en la misma tarjeta: en pantallas angostas, el botón va abajo. */
+@media (max-width: 420px) {
+  .fila-de-campo { flex-wrap: wrap; }
+  .fila-de-campo .campo { flex: 1 1 100%; }
+  .fila-de-campo .boton { flex: 1 1 100%; }
+}
+
+.copias {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.copia {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.copia-texto {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--tenue);
+}
+.copia-texto strong {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--tinta);
+}
+.copia .boton { flex: none; }
+.copias-vacio {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--tenue);
+}
+
+.resultado {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--verde-suave);
+  color: var(--verde-oscuro);
+  font-size: 14px;
+  font-weight: 700;
+}
+.resultado-error {
+  background: var(--rojo-suave);
+  color: var(--rojo);
+}
+
+/* ---------- Celular: el texto del botón redondo no se ve, pero se lee ---------- */
+
+@media (max-width: 899px) {
+  .boton-nueva span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  /* Tocar un mes del gráfico lleva a ese mes, y la tarjeta del saldo ya muestra sus números:
+     la frase que los lee sólo hace falta donde hay un puntero para pasar por arriba. */
+  .grafico-lectura { display: none; }
+  /* En el celular el gráfico de los seis meses va al final, después de la lista: primero lo
+     del mes (saldo, fuentes, tipos de gasto y movimientos). */
+  #seccion-cashflow .seccion-panel,
+  #seccion-cashflow .seccion-contenido { display: contents; }
+  #seccion-cashflow .grafico { order: 1; }
+}
+
+/* ---------- Pantallas anchas: barra arriba, panel al costado, botón flotante ---------- */
+
+@media (min-width: 900px) {
+  :root { --margen: 24px; }
+
+  .navegacion {
+    position: sticky;
+    top: 0;
+    bottom: auto;
+    padding-bottom: 0;
+    border-top: 0;
+    border-bottom: 1px solid var(--borde);
+  }
+  .navegacion-contenido {
+    max-width: var(--ancho);
+    height: 64px;
+    margin: 0 auto;
+    padding: 0 var(--margen);
+    display: flex;
+    gap: 4px;
+  }
+  .logo {
+    margin-right: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  .logo-icono { width: 32px; height: 32px; }
+  .solapa {
+    height: 40px;
+    padding: 0 16px;
+    border-radius: 999px;
+    flex-direction: row;
+    gap: 8px;
+    font-size: 14px;
+  }
+  .solapa:hover { background: var(--gris-suave); }
+  .solapa[aria-current="page"] { background: var(--verde-suave); color: var(--verde-oscuro); }
+
+  /* El botón de cargar deja de estar en la barra: flota abajo a la derecha, con su texto. */
+  .boton-nueva {
+    position: fixed;
+    right: max(var(--margen), calc(50% - var(--ancho) / 2 + var(--margen)));
+    bottom: 24px;
+    box-sizing: border-box;
+    width: auto;
+    height: 54px;
+    margin: 0;
+    padding: 0 24px 0 18px;
+    border: 0;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: var(--sombra);
+  }
+
+  .encabezado { padding-top: 28px; }
+  .encabezado-titulo { font-size: 34px; line-height: 40px; }
+
+  /* Con lugar a lo ancho, el botón del aviso va al costado del texto. */
+  .estado-texto {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .estado-texto .boton { flex: none; }
+
+  .app { padding-top: 20px; padding-bottom: 120px; }
+  .seccion {
+    display: grid;
+    grid-template-columns: 360px minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+  /* El panel acompaña al bajar por la lista, debajo de la barra. Si no entra entero en la
+     pantalla (el de Cash flow es alto), se recorre por dentro: así todo queda a mano aunque
+     la lista de al lado sea larga. El relleno deja lugar al borde de foco de lo que hay
+     adentro, que si no quedaría cortado. */
+  .seccion-panel {
+    position: sticky;
+    top: 80px;
+    max-height: calc(100vh - 96px);
+    max-height: calc(100dvh - 96px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    padding: 4px;
+    margin: -4px;
+  }
+  .herramientas-de-lista { scroll-margin-top: 80px; }
+  /* El gráfico de seis meses va al final del panel, después de los repartos. */
+  #seccion-cashflow .seccion-panel .grafico { order: 1; }
+
+  .grafico-barras { height: 120px; }
+  .grafico-barra { width: 14px; }
+
+  .aviso-flotante {
+    left: auto;
+    right: max(var(--margen), calc(50% - var(--ancho) / 2 + var(--margen)));
+    width: min(440px, calc(100% - 2 * var(--margen)));
+    bottom: 92px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hoja[open] { animation: subir 0.18s ease-out; }
+  .tarea-circulo,
+  .conmutador button,
+  .chip { transition: background-color 0.12s, border-color 0.12s, color 0.12s; }
+  @keyframes subir {
+    from { transform: translateY(24px); opacity: 0; }
+    to { transform: none; opacity: 1; }
+  }
+}
+
+/* ---------- Pantallas muy anchas: se usa todo el ancho ---------- */
+
+@media (min-width: 1280px) {
+  :root {
+    --ancho: 1800px;
+    --margen: 32px;
+  }
+
+  /* Cash flow en tres columnas: lo del mes a la izquierda, los movimientos en el medio, y
+     a la derecha en qué y de dónde se gastó. Las dos de los costados acompañan al bajar por
+     la lista, y si no entran enteras se recorren por dentro. */
+  #seccion-cashflow { grid-template-columns: 340px minmax(0, 1fr) 360px; }
+  #seccion-cashflow .seccion-panel { display: contents; }
+  #seccion-cashflow .panel-principal,
+  #seccion-cashflow .panel-lateral {
+    grid-row: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    position: sticky;
+    top: 80px;
+    max-height: calc(100vh - 96px);
+    max-height: calc(100dvh - 96px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    padding: 4px;
+    margin: -4px;
+  }
+  #seccion-cashflow .panel-principal { grid-column: 1; }
+  #seccion-cashflow .seccion-contenido { grid-column: 2; grid-row: 1; }
+  #seccion-cashflow .panel-lateral { grid-column: 3; }
+  /* El gráfico de seis meses cierra la columna de la izquierda: ya está último ahí. */
+  #seccion-cashflow .seccion-panel .grafico { order: 0; }
+
+  /* El botón de cargar deja de flotar sobre las tarjetas de la derecha: va arriba, en la
+     barra, como en cualquier aplicación de escritorio. Y el mensaje con «Deshacer» baja al
+     lugar que deja libre. */
+  .boton-nueva {
+    top: 12px;
+    bottom: auto;
+    height: 40px;
+    padding: 0 18px 0 14px;
+    font-size: 14px;
+    box-shadow: none;
+  }
+  .aviso-flotante { bottom: 24px; }
+
+}
+
+/* ---------- La lista de movimientos como tabla, cuando tiene lugar ---------- */
+
+/* No depende del ancho de la pantalla sino del de la lista: con unos 800 px ya entra cada
+   dato en su columna (nombre, tipo, clase, fuente, fecha y hora, monto) y cada movimiento
+   ocupa un renglón, o dos si la cuenta dice dónde fue. Con menos, sigue siendo una tarjeta
+   con los datos debajo del nombre. */
+#flujo-lista { container-type: inline-size; }
+.columnas-de-lista { display: none; }
+
+@container (min-width: 800px) {
+  .columnas-de-lista,
+  .movimiento .tarea-cuerpo {
+    display: grid;
+    grid-template-columns: 36px minmax(140px, 1.4fr) minmax(130px, 1fr) 76px 112px 92px 116px;
+    column-gap: 12px;
+    align-items: center;
+  }
+  .columnas-de-lista {
+    margin-bottom: -8px;
+    padding: 0 14px 0 10px;
+    font-size: 11px;
+    line-height: 16px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--tenue);
+  }
+  .columnas-de-lista .dato-nombre { grid-column: 2; }
+  .columnas-de-lista .dato-monto { grid-column: 7; justify-self: end; flex-direction: row-reverse; }
+  /* Cada rótulo es un botón que ordena por esa columna; el elegido va más oscuro, con una
+     flecha que dice hacia dónde. */
+  .columnas-de-lista button {
+    min-width: 0;
+    min-height: 28px;
+    margin: 0 -6px;
+    padding: 0 6px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    color: inherit;
+    cursor: pointer;
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .columnas-de-lista button:hover { background: var(--gris-suave); color: var(--tinta); }
+  .columnas-de-lista button[aria-pressed="true"] { color: var(--tinta); }
+
+  /* Cada grupo es una sola tarjeta con sus renglones, separados por un hilo. */
+  #flujo-lista .grupo ul {
+    gap: 0;
+    border: 1px solid var(--borde);
+    border-radius: 16px;
+    background: var(--tarjeta);
+    overflow: hidden;
+  }
+  #flujo-lista .movimiento { border: 0; border-radius: 0; background: none; }
+  #flujo-lista .movimiento + .movimiento { border-top: 1px solid var(--borde); }
+  #flujo-lista .movimiento .tarea-cuerpo {
+    min-height: 46px;
+    padding: 6px 14px 6px 10px;
+    border-radius: 0;
+    row-gap: 2px;
+  }
+  #flujo-lista .movimiento button.tarea-cuerpo:hover { background: var(--gris-suave); }
+  #flujo-lista .movimiento-ejemplo { border-style: none; }
+
+  /* El texto de la fila deja de ser un bloque: cada parte va a su columna. */
+  .movimiento .tarea-texto,
+  .movimiento .tarea-meta { display: contents; }
+  .movimiento .redondel { grid-column: 1; grid-row: 1; }
+  .movimiento .tarea-titulo {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .movimiento .tarea-dato {
+    grid-row: 1;
+    min-width: 0;
+    padding-left: 0;
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 500;
+    color: var(--tenue);
+  }
+  .movimiento .tarea-dato::before { content: none; }
+  .movimiento .dato-pendiente { font-weight: 700; color: var(--ambar-oscuro); }
+  /* Si la columna queda chica, se acorta la categoría de arriba: la suya se lee entera. */
+  .movimiento .dato-miga { display: flex; gap: 4px; }
+  .movimiento .miga-arriba { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .movimiento .miga-hoja { flex: none; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* El signo de «a revisar» no se corta con el texto: queda a la derecha del tipo. */
+  .movimiento .dato-revisar { display: flex; align-items: center; }
+  .movimiento .dato-revisar .marca-revisar { margin-left: 6px; }
+  .movimiento .dato-tipo,
+  .columnas-de-lista .dato-tipo { grid-column: 3; }
+  .movimiento .dato-clase,
+  .columnas-de-lista .dato-clase { grid-column: 4; }
+  .movimiento .dato-fuente,
+  .movimiento .dato-ejemplo,
+  .columnas-de-lista .dato-fuente { grid-column: 5; }
+  .movimiento .dato-fecha,
+  .columnas-de-lista .dato-fecha { grid-column: 6; }
+  .movimiento .movimiento-monto { grid-column: 7; grid-row: 1; justify-self: end; }
+  /* El lugar, la nota y lo que dice la cuenta, en renglones debajo del nombre. */
+  .movimiento .movimiento-lugar,
+  .movimiento .tarea-detalle { grid-column: 2 / -1; }
+}
