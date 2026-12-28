@@ -1,18 +1,18 @@
 // Pantalla de la sección Cash flow: el mes que se mira, su resumen, el gráfico de los
 // últimos meses y la lista de movimientos. Las cuentas están en modelo.js y dinero.js.
 
-import { el } from '../dom.js';
-import { icono } from '../iconos.js';
-import { reloj, ahoraLocal, soloFecha, partes } from '../fechas.js';
-import { crearColeccion } from '../coleccion.js';
-import { mesDe, moverMes, mismoMes } from '../tareas/calendario.js';
-import { nombreDelMes, mesCorto, diaCorto } from '../tareas/textos.js';
+import { el } from '../dom.js?v=9ee4e510';
+import { icono } from '../iconos.js?v=9ee4e510';
+import { reloj, ahoraLocal, soloFecha, partes } from '../fechas.js?v=9ee4e510';
+import { crearColeccion } from '../coleccion.js?v=9ee4e510';
+import { mesDe, moverMes, mismoMes } from '../tareas/calendario.js?v=9ee4e510';
+import { nombreDelMes, mesCorto, diaCorto } from '../tareas/textos.js?v=9ee4e510';
 import {
   limpiarMovimiento, normalizarMovimiento, crearMovimiento, editarMovimiento, renombrarMovimiento, borrarMovimiento,
   movimientosDelMes, totales, serieDeMeses, proporcionDeGastos, aLaVista,
-} from './modelo.js';
-import { formatearMonto, formatearConSigno, montoParaEditar, montoCorto } from './dinero.js';
-import { movimientosDeEjemplo } from './ejemplos.js';
+} from './modelo.js?v=9ee4e510';
+import { formatearMonto, formatearConSigno, montoParaEditar, montoCorto } from './dinero.js?v=9ee4e510';
+import { movimientosDeEjemplo } from './ejemplos.js?v=9ee4e510';
 import {
   CATEGORIAS, CATEGORIA_POR_DEFECTO, categoriaDe, categoriaSugerida, categoriaParaGuardar, nombreDeCategoria, gastosPorCategoria,
   categoriasPropias, subcategoriasEnUso, categoriaParaCrear, conOtroTipo, CATEGORIAS_PENDIENTES, faltaCategorizar,
@@ -23,17 +23,17 @@ import {
   editarCategoriaPropia, editarCategoriaDeSiempre, crearCategoria, eliminarCategoria, restaurarCategoria,
   ponerClaseDeCategoria, clasePuestaA, claseDeCategoria,
   usarLoElegido, pistaDe, aRevisar, gastosARevisar, confirmarSugeridos,
-} from './categorias.js';
+} from './categorias.js?v=9ee4e510';
 import {
   habitosDeGasto, frecuenciaDe, frecuenciaSugerida, frecuenciaParaGuardar,
   nombreDeFrecuencia, nombreDeVarios, gastosPorFrecuencia, FRECUENCIAS,
-} from './frecuencia.js';
-import { palabrasDe, coincide, masNuevosPrimero, porMes, porNombre, ordenarPor, alTocarColumna, ORDEN_INICIAL } from './busqueda.js';
-import { MOSTRAR_INGRESOS } from '../config.js';
-import { serieDelAnio, tramoConDatos, totalesDelAnio, alternarLinea } from './anual.js';
-import { dibujarLineas } from './grafico-anual.js';
-import { analizarAnio } from './analisis.js';
-import { pintarAnalisis } from './analisis-pantalla.js';
+} from './frecuencia.js?v=9ee4e510';
+import { palabrasDe, coincide, masNuevosPrimero, porMes, porNombre, ordenarPor, alTocarColumna, ORDEN_INICIAL } from './busqueda.js?v=9ee4e510';
+import { MOSTRAR_INGRESOS } from '../config.js?v=9ee4e510';
+import { serieDelAnio, tramoConDatos, totalesDelAnio, alternarLinea } from './anual.js?v=9ee4e510';
+import { dibujarLineas } from './grafico-anual.js?v=9ee4e510';
+import { analizarAnio } from './analisis.js?v=9ee4e510';
+import { pintarAnalisis } from './analisis-pantalla.js?v=9ee4e510';
 
 export const CLAVE_DE_MOVIMIENTOS = 'life.movimientos.v1';
 // Lo que se cambió de las categorías: nombres puestos, eliminadas, creadas a mano.

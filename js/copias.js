@@ -1,13 +1,13 @@
 // El bloque "Copias de seguridad" de la hoja "Datos y avisos": muestra las copias que la
 // app guardó sola, permite recuperar una, y descargar o cargar una copia en un archivo.
 
-import { el } from './dom.js';
-import { ahoraLocal, soloFecha, reloj } from './fechas.js';
-import { describirCuandoEnFrase, describirDia } from './tareas/textos.js';
+import { el } from './dom.js?v=9ee4e510';
+import { ahoraLocal, soloFecha, reloj } from './fechas.js?v=9ee4e510';
+import { describirCuandoEnFrase, describirDia } from './tareas/textos.js?v=9ee4e510';
 import {
   listarRespaldos, tareasDelRespaldo, movimientosDelRespaldo, respaldarAhora,
   armarArchivo, leerArchivo, leerMovimientosDelArchivo,
-} from './respaldos.js';
+} from './respaldos.js?v=9ee4e510';
 
 const CUANTAS_MOSTRAR = 6;
 

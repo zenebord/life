@@ -3,24 +3,24 @@
 // cuándo vuelve a tocar una repetitiva) están en modelo.js y recurrencia.js; acá se
 // conectan con la página.
 
-import { reloj, ahoraLocal, soloFecha, soloHora } from '../fechas.js';
-import { leerTareas, guardarTareas, CLAVE } from '../almacen.js';
-import { el } from '../dom.js';
-import { icono } from '../iconos.js';
-import { estadoDePush } from '../push.js';
-import { FRECUENCIA_POR_DEFECTO } from './recurrencia.js';
-import { limpiarTarea, unirConElServicio, sinLapidasViejas } from './fusion.js';
+import { reloj, ahoraLocal, soloFecha, soloHora } from '../fechas.js?v=9ee4e510';
+import { leerTareas, guardarTareas, CLAVE } from '../almacen.js?v=9ee4e510';
+import { el } from '../dom.js?v=9ee4e510';
+import { icono } from '../iconos.js?v=9ee4e510';
+import { estadoDePush } from '../push.js?v=9ee4e510';
+import { FRECUENCIA_POR_DEFECTO } from './recurrencia.js?v=9ee4e510';
+import { limpiarTarea, unirConElServicio, sinLapidasViejas } from './fusion.js?v=9ee4e510';
 import {
   normalizar, crearTarea, editarTarea, completar, reabrir, borrarTarea, agrupar, estaAtrasada, sugerirVence,
-} from './modelo.js';
+} from './modelo.js?v=9ee4e510';
 import {
   describirCuandoEnFrase, describirRepeticion, describirAvisos, describirHoy, pastillaDeFecha, explicarAviso,
   NOMBRE_DE_FRECUENCIA, NOMBRE_DE_PRIORIDAD,
-} from './textos.js';
-import { PRIORIDAD_POR_DEFECTO } from './prioridad.js';
-import { anticipacionesDe } from './anticipacion.js';
-import { mesDe, moverMes, mismoMes } from './calendario.js';
-import { pintarCalendario } from './vista-calendario.js';
+} from './textos.js?v=9ee4e510';
+import { PRIORIDAD_POR_DEFECTO } from './prioridad.js?v=9ee4e510';
+import { anticipacionesDe } from './anticipacion.js?v=9ee4e510';
+import { mesDe, moverMes, mismoMes } from './calendario.js?v=9ee4e510';
+import { pintarCalendario } from './vista-calendario.js?v=9ee4e510';
 
 const GRUPOS = [
   ['vencidas', 'Vencidas'],

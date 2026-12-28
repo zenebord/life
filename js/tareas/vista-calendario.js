@@ -1,11 +1,11 @@
 // Dibuja la vista de calendario: el mes en una grilla, con marcas en los días que tienen
 // tareas, y abajo las tareas del día elegido. Qué cae en cada día lo decide calendario.js.
 
-import { el } from '../dom.js';
-import { icono } from '../iconos.js';
-import { soloFecha } from '../fechas.js';
-import { semanasDelMes, tareasPorDia, marcasDelDia } from './calendario.js';
-import { nombreDelMes, describirDia, DIAS_DEL_CALENDARIO } from './textos.js';
+import { el } from '../dom.js?v=9ee4e510';
+import { icono } from '../iconos.js?v=9ee4e510';
+import { soloFecha } from '../fechas.js?v=9ee4e510';
+import { semanasDelMes, tareasPorDia, marcasDelDia } from './calendario.js?v=9ee4e510';
+import { nombreDelMes, describirDia, DIAS_DEL_CALENDARIO } from './textos.js?v=9ee4e510';
 
 const LEYENDA = [
   ['pendiente', 'Pendiente'],

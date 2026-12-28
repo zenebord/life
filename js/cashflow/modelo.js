@@ -1,12 +1,12 @@
 // Las reglas de Cash flow: qué es un movimiento y cómo se suman por mes. Sin nada de
 // pantalla, para poder probarlo y para que el servidor use lo mismo.
 
-import { partes } from '../fechas.js';
-import { esInstante } from '../tareas/fusion.js';
-import { moverMes } from '../tareas/calendario.js';
-import { leerMonto } from './dinero.js';
-import { categoriaLimpia } from './categorias.js';
-import { esFrecuencia } from './frecuencia.js';
+import { partes } from '../fechas.js?v=9ee4e510';
+import { esInstante } from '../tareas/fusion.js?v=9ee4e510';
+import { moverMes } from '../tareas/calendario.js?v=9ee4e510';
+import { leerMonto } from './dinero.js?v=9ee4e510';
+import { categoriaLimpia } from './categorias.js?v=9ee4e510';
+import { esFrecuencia } from './frecuencia.js?v=9ee4e510';
 
 // Un movimiento es plata que entra o plata que sale.
 export const TIPOS_DE_MOVIMIENTO = ['ingreso', 'gasto'];

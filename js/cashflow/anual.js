@@ -2,7 +2,7 @@
 // ocasionales). Sin nada de pantalla, para poder probarlo; el dibujo está en
 // grafico-anual.js.
 
-import { serieDeMeses } from './modelo.js';
+import { serieDeMeses } from './modelo.js?v=9ee4e510';
 
 // Los doce meses de un año, de enero a diciembre. Cada uno:
 //   { mes: { anio, mes }, ingresos, gastos, saldo, fijos, diarios, ocasionales, conDatos }

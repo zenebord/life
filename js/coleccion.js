@@ -5,7 +5,7 @@
 //  - lo eliminado deja una "lápida" para que el borrado llegue a los demás dispositivos;
 //  - lo guardado que no se entiende se aparta tal cual, nunca se descarta.
 
-import { unirConElServicio, sinLapidasViejas } from './tareas/fusion.js';
+import { unirConElServicio, sinLapidasViejas } from './tareas/fusion.js?v=9ee4e510';
 
 const VERSION = 1;
 // Para lo guardado sin fecha de cambio: cualquier otra versión le gana.

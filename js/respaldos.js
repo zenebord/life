@@ -8,9 +8,9 @@
 // No protegen de que se borren los datos del navegador: para eso están la base de datos y
 // la copia que se descarga como archivo.
 
-import { CLAVE } from './almacen.js';
-import { limpiarTarea } from './tareas/fusion.js';
-import { limpiarMovimiento } from './cashflow/modelo.js';
+import { CLAVE } from './almacen.js?v=9ee4e510';
+import { limpiarTarea } from './tareas/fusion.js?v=9ee4e510';
+import { limpiarMovimiento } from './cashflow/modelo.js?v=9ee4e510';
 
 // Dónde guarda la app los movimientos de Cash flow (ver cashflow/pantalla.js).
 const CLAVE_DE_MOVIMIENTOS = 'life.movimientos.v1';

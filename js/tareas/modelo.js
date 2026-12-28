@@ -1,7 +1,7 @@
-import { partes, aTexto, soloFecha, sumarDias } from '../fechas.js';
-import { FRECUENCIAS, FRECUENCIA_POR_DEFECTO, siguienteOcurrencia } from './recurrencia.js';
-import { prioridadValida, pesoDePrioridad } from './prioridad.js';
-import { anticipacionesValidas } from './anticipacion.js';
+import { partes, aTexto, soloFecha, sumarDias } from '../fechas.js?v=9ee4e510';
+import { FRECUENCIAS, FRECUENCIA_POR_DEFECTO, siguienteOcurrencia } from './recurrencia.js?v=9ee4e510';
+import { prioridadValida, pesoDePrioridad } from './prioridad.js?v=9ee4e510';
+import { anticipacionesValidas } from './anticipacion.js?v=9ee4e510';
 
 // Los dos tipos de tarea: la que se hace una sola vez y la que vuelve a aparecer.
 export const TIPOS = ['unica', 'repetitiva'];

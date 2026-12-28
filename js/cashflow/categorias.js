@@ -17,7 +17,7 @@
 // «categorías guardadas», más abajo): el nombre que se le puso a una de las de siempre, las
 // de siempre que se eliminaron, y las creadas a mano que todavía no tienen ningún gasto.
 
-import { esInstante } from '../tareas/fusion.js';
+import { esInstante } from '../tareas/fusion.js?v=9ee4e510';
 
 // En el orden en que se ofrecen al elegir.
 export const CATEGORIAS = [

@@ -1,15 +1,15 @@
 // Arranque de la app: pone en marcha cada sección y maneja el cambio de una a otra.
 
-import { VERSION } from './version.js';
-import { crearServicio } from './servicio.js';
-import { registrarServiceWorker, suscripcionGuardada } from './push.js';
-import { crearAviso } from './aviso.js';
-import { iniciarAjustes } from './ajustes.js';
-import { iniciarCopias } from './copias.js';
-import { respaldarAlAbrir, CLAVE_DE_VERSION } from './respaldos.js';
-import { reloj, soloFecha } from './fechas.js';
-import { iniciarTareas } from './tareas/pantalla.js';
-import { iniciarCashflow } from './cashflow/pantalla.js';
+import { VERSION } from './version.js?v=9ee4e510';
+import { crearServicio } from './servicio.js?v=9ee4e510';
+import { registrarServiceWorker, suscripcionGuardada } from './push.js?v=9ee4e510';
+import { crearAviso } from './aviso.js?v=9ee4e510';
+import { iniciarAjustes } from './ajustes.js?v=9ee4e510';
+import { iniciarCopias } from './copias.js?v=9ee4e510';
+import { respaldarAlAbrir, CLAVE_DE_VERSION } from './respaldos.js?v=9ee4e510';
+import { reloj, soloFecha } from './fechas.js?v=9ee4e510';
+import { iniciarTareas } from './tareas/pantalla.js?v=9ee4e510';
+import { iniciarCashflow } from './cashflow/pantalla.js?v=9ee4e510';
 
 // Las secciones de la app. La primera es la que se abre si la dirección no dice otra cosa.
 const SECCIONES = {

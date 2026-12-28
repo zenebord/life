@@ -1,9 +1,9 @@
 // Lo que necesita la vista de calendario: qué días forman la grilla de un mes y qué tareas
 // caen en cada día. Sin nada de pantalla, para poder probarlo.
 
-import { aTexto, partes, diasDelMes, diaDeLaSemana, sumarDias, soloFecha } from '../fechas.js';
-import { ocurrenciasEntre } from './recurrencia.js';
-import { compararTareas, estaAtrasada } from './modelo.js';
+import { aTexto, partes, diasDelMes, diaDeLaSemana, sumarDias, soloFecha } from '../fechas.js?v=9ee4e510';
+import { ocurrenciasEntre } from './recurrencia.js?v=9ee4e510';
+import { compararTareas, estaAtrasada } from './modelo.js?v=9ee4e510';
 
 // Un mes es { anio, mes } con mes de 1 a 12.
 export function mesDe(fecha) {

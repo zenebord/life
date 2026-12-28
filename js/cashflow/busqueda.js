@@ -1,8 +1,8 @@
 // El buscador de Cash flow: encuentra movimientos por lo que dicen, en cualquier mes.
 
-import { sinAcentos, categoriaDe, nombreDeCategoria, fuenteDe, nombreBase, nombreSinSufijos } from './categorias.js';
-import { formatearMonto } from './dinero.js';
-import { masNuevoPrimero } from './modelo.js';
+import { sinAcentos, categoriaDe, nombreDeCategoria, fuenteDe, nombreBase, nombreSinSufijos } from './categorias.js?v=9ee4e510';
+import { formatearMonto } from './dinero.js?v=9ee4e510';
+import { masNuevoPrimero } from './modelo.js?v=9ee4e510';
 
 // Lo escrito en el buscador, en palabras sueltas, sin acentos ni mayúsculas.
 export const palabrasDe = (texto) => sinAcentos(texto).split(/\s+/).filter(Boolean);

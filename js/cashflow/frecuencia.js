@@ -14,7 +14,7 @@
 // frecuenciaSugerida). Lo que se elige a mano en un gasto queda guardado en él (`frecuencia`)
 // y le gana a todo lo demás: es la excepción.
 
-import { categoriaDe, categoriaPadre, claseDeCategoria, esCategoriaPropia, nombreBase } from './categorias.js';
+import { categoriaDe, categoriaPadre, claseDeCategoria, esCategoriaPropia, nombreBase } from './categorias.js?v=9ee4e510';
 
 // clave, nombre de uno, nombre de varios. En el orden en que se muestran.
 export const FRECUENCIAS = [

@@ -2,7 +2,7 @@
 // elegir más de un momento, y sale un aviso por cada uno. Lo usan la app (para ofrecer las
 // opciones y explicar cuándo llegan los avisos) y el servidor (para saber cuándo mandarlos).
 
-import { sumarMinutos } from '../fechas.js';
+import { sumarMinutos } from '../fechas.js?v=9ee4e510';
 
 // En minutos antes de la hora de la tarea. La primera es la de siempre: avisar a la hora.
 export const ANTICIPACIONES = [0, 60, 1440];

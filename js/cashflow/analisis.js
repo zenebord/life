@@ -13,8 +13,8 @@
 import {
   categoriaDe, categoriaPadre, esSubcategoria, nombreDeCategoria, nombreCortoDeCategoria, nombreBase, nombreSinSufijos,
   fuenteDe, aRevisar, sinAcentos, CATEGORIA_POR_DEFECTO, CATEGORIAS_PENDIENTES,
-} from './categorias.js';
-import { formatearMonto } from './dinero.js';
+} from './categorias.js?v=9ee4e510';
+import { formatearMonto } from './dinero.js?v=9ee4e510';
 
 const NOMBRE_DEL_MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 export const mesEnPalabras = (mes) => NOMBRE_DEL_MES[mes - 1];

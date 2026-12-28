@@ -3,10 +3,10 @@
 // renglones. Lo que se puede ir a ver (un tipo de gasto, los fijos, un comercio) es un
 // botón que lleva a la lista de movimientos con eso elegido.
 
-import { el } from '../dom.js';
-import { mesCorto } from '../tareas/textos.js';
-import { formatearMonto } from './dinero.js';
-import { avisosDelAnalisis, focosDelAnalisis, mesEnPalabras, tramoEnPalabras } from './analisis.js';
+import { el } from '../dom.js?v=9ee4e510';
+import { mesCorto } from '../tareas/textos.js?v=9ee4e510';
+import { formatearMonto } from './dinero.js?v=9ee4e510';
+import { avisosDelAnalisis, focosDelAnalisis, mesEnPalabras, tramoEnPalabras } from './analisis.js?v=9ee4e510';
 
 // En pesos enteros: en un promedio, los centavos sólo distraen.
 const enPesos = (centavos) => formatearMonto(Math.round(centavos / 100) * 100);

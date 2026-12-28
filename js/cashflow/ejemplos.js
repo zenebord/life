@@ -2,7 +2,7 @@
 // No se guardan en ningún lado: se arman al momento y desaparecen apenas se carga el primer
 // movimiento propio. En pantalla van siempre marcados como ejemplos.
 
-import { moverMes } from '../tareas/calendario.js';
+import { moverMes } from '../tareas/calendario.js?v=9ee4e510';
 
 const INSTANTE = '2000-01-01T00:00:00.000Z';
 

@@ -1,5 +1,5 @@
-import { partes, soloHora, numeroDeDia, diaDeLaSemana } from '../fechas.js';
-import { NOMBRE_DE_ANTICIPACION, anticipacionesValidas, momentosDeAviso } from './anticipacion.js';
+import { partes, soloHora, numeroDeDia, diaDeLaSemana } from '../fechas.js?v=9ee4e510';
+import { NOMBRE_DE_ANTICIPACION, anticipacionesValidas, momentosDeAviso } from './anticipacion.js?v=9ee4e510';
 
 // Textos que ve quien usa la app. Los nombres de días y meses van escritos a mano (y no
 // con Intl) para que salgan iguales en cualquier navegador y se puedan probar.

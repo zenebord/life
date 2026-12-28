@@ -1,7 +1,7 @@
 // Cómo habla la app con el servicio (ver servidor/). Cada pedido lleva la clave de acceso
 // que se escribió una vez en este dispositivo.
 
-import { URL_DEL_SERVICIO } from './config.js';
+import { URL_DEL_SERVICIO } from './config.js?v=9ee4e510';
 
 const CLAVE_GUARDADA = 'life.clave';
 // Sólo para desarrollo: permite apuntar la app a un servicio que corre en la compu.

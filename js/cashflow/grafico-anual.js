@@ -5,10 +5,10 @@
 // letras se lean igual en el celular que en la compu. Por eso hay que volver a llamarlo
 // cuando la caja cambia de ancho.
 
-import { el } from '../dom.js';
-import { mesCorto } from '../tareas/textos.js';
-import { montoCorto } from './dinero.js';
-import { escalaRedonda, tramoConDatos } from './anual.js';
+import { el } from '../dom.js?v=9ee4e510';
+import { mesCorto } from '../tareas/textos.js?v=9ee4e510';
+import { montoCorto } from './dinero.js?v=9ee4e510';
+import { escalaRedonda, tramoConDatos } from './anual.js?v=9ee4e510';
 
 const SVG = 'http://www.w3.org/2000/svg';
 

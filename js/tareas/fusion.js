@@ -1,10 +1,10 @@
 // Lo que comparten la app y el servidor para que las tareas viajen entre dispositivos:
 // revisar que una tarea esté bien formada y decidir cuál versión queda cuando hay dos.
 
-import { partes } from '../fechas.js';
-import { FRECUENCIAS, FRECUENCIA_POR_DEFECTO } from './recurrencia.js';
-import { prioridadValida } from './prioridad.js';
-import { anticipacionesValidas } from './anticipacion.js';
+import { partes } from '../fechas.js?v=9ee4e510';
+import { FRECUENCIAS, FRECUENCIA_POR_DEFECTO } from './recurrencia.js?v=9ee4e510';
+import { prioridadValida } from './prioridad.js?v=9ee4e510';
+import { anticipacionesValidas } from './anticipacion.js?v=9ee4e510';
 
 const INSTANTE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 

@@ -3,7 +3,7 @@
 // datos y esta sirve para abrir la app al instante y para seguir usándola sin conexión.
 // Sin conectar, es el único lugar donde viven las tareas.
 
-import { limpiarTarea } from './tareas/fusion.js';
+import { limpiarTarea } from './tareas/fusion.js?v=9ee4e510';
 
 export const CLAVE = 'life.tareas.v1';
 const CLAVE_DE_RESPALDO = `${CLAVE}.ilegible`;

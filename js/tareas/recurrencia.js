@@ -1,4 +1,4 @@
-import { partes, aTexto, diasDelMes, numeroDeDia, sumarDias } from '../fechas.js';
+import { partes, aTexto, diasDelMes, numeroDeDia, sumarDias } from '../fechas.js?v=9ee4e510';
 
 export const FRECUENCIAS = ['diaria', 'semanal', 'mensual', 'anual'];
 

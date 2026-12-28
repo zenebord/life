@@ -2,8 +2,8 @@
 // notificaciones push y elegir a qué email mandar los avisos. Las copias de seguridad, que
 // están en la misma hoja, las maneja copias.js.
 
-import { estadoDePush, activarPush, desactivarPush } from './push.js';
-import { svgDeQr } from './qr.js';
+import { estadoDePush, activarPush, desactivarPush } from './push.js?v=9ee4e510';
+import { svgDeQr } from './qr.js?v=9ee4e510';
 
 const TEXTO_DE_PUSH = {
   'no-soportado': 'Este navegador no admite notificaciones push.',
